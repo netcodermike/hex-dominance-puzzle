@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict';
 
 import test from 'node:test';
-import { boards, makeBoard, covers, minimumBeacons, solve } from './app.mjs';
+import { addedCoverage, boards, makeBoard, covers, minimumBeacons, solve } from './app.mjs';
+
+test('coverage preview excludes rocks and cells already covered by selected beacons', () => {
+  const board = makeBoard(1, ['0,0']);
+  assert.deepEqual(addedCoverage(board, '0,0', []), []);
+  assert.equal(addedCoverage(board, '-1,0', []).length, 3);
+  assert.deepEqual(addedCoverage(board, '-1,0', ['-1,0']), []);
+  const alreadyCovered = new Set(addedCoverage(board, '-1,0', []));
+  assert.ok(addedCoverage(board, '0,-1', ['-1,0']).every(key => !alreadyCovered.has(key)));
+  assert.equal(solve(board, [], Infinity), null);
+  assert.equal(solve(board, [], .5), null);
+});
 
 test('a beacon covers its own hex and the six nearest open neighbors', () => {
   const { tiles } = makeBoard(2, []);
